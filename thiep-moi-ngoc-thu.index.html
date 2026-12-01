@@ -669,6 +669,12 @@ $$('[data-edit]').forEach(function(el){var k=el.getAttribute('data-edit');if(edi
 document.documentElement.setAttribute('data-theme',store.get('theme','dream'));
 var rsvp=store.get('rsvp','');
 function applyRsvp(){var b=$('#btnRsvp');if(rsvp){b.href=rsvp;b.hidden=false}else b.hidden=true}applyRsvp();
+/* optional config.json next to the page: {"rsvp":"https://…","texts":{"hall":"Sảnh D"}} — applies to every visitor */
+(function(){try{fetch('config.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(c){
+  if(!c)return;
+  if(c.rsvp&&!store.get('rsvp','')){rsvp=String(c.rsvp).trim();applyRsvp()}
+  if(c.texts){Object.keys(c.texts).forEach(function(k){var el=$('[data-edit="'+k+'"]');if(el&&edits[k]==null)el.innerText=c.texts[k]})}
+}).catch(function(){})}catch(e){}})();
 
 /* ================= PANEL ================= */
 var fab=$('#fab'),panel=$('#panel'),isGuestLink=!!fromHash&&!store.get('owner',false);
